@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EYE OBLITERATOR — Chaos FPS Sandbox</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="loading">
+    <div class="load-logo">EYE OBLITERATOR</div>
+    <div class="load-bar"><div class="load-fill" id="loadFill"></div></div>
+    <div class="load-tip" id="loadTip">Initializing physics chaos...</div>
+  </div>
+
+  <div id="startScreen">
+    <h1>EYE <span>OBLITERATOR</span></h1>
+    <p class="tagline">Destroy floating nightmares. Spawn toilets. Drift through hordes.</p>
+
+    <div class="lobby-section lobby-name-row">
+      <label class="lobby-label" for="lobbyPlayerName">YOUR NAME</label>
+      <input type="text" id="lobbyPlayerName" class="lobby-input" placeholder="Enter name" maxlength="16" />
+    </div>
+
+    <div class="lobby-section">
+      <h3 class="lobby-label">SELECT YOUR DEVICE</h3>
+      <div class="device-picker">
+        <button class="device-btn active" data-device="desktop">PC</button>
+        <button class="device-btn" data-device="mobile">MOBILE</button>
+        <button class="device-btn" data-device="tablet">TABLET</button>
+      </div>
+      <p class="device-hint" id="deviceHint">Keyboard + mouse. Click game to lock cursor.</p>
+    </div>
+
+    <div id="lobbyActions" class="lobby-actions">
+      <button id="btnSolo" class="cyber-btn lobby-main">SOLO PLAY</button>
+      <div class="lobby-mp">
+        <button id="btnCreateLobby" class="cyber-btn">CREATE LOBBY</button>
+        <button id="btnJoinLobby" class="cyber-btn ghost">JOIN LOBBY</button>
+      </div>
+      <p class="mp-status" id="mpStatus">Online: run <code>npm run server</code> then create/join lobby</p>
+    </div>
+
+    <div id="lobbyRoom" class="lobby-panel hidden">
+      <h3>LOBBY</h3>
+      <p>Share this code:</p>
+      <div class="room-code" id="roomCodeDisplay">EYE-0000</div>
+      <button id="btnCopyRoom" class="cyber-btn small">COPY CODE</button>
+      <p class="lobby-wait" id="lobbyWaitText">Waiting for players...</p>
+      <ul id="lobbyPlayerList" class="lobby-player-list"></ul>
+      <label class="lobby-label">Map</label>
+      <select id="lobbyMapSelect" class="lobby-input">
+        <option value="city">Mega City</option>
+        <option value="arena">Arena</option>
+      </select>
+      <div class="lobby-host-actions">
+        <button id="btnStartLobby" class="cyber-btn">START GAME</button>
+        <button id="btnKickPlayer" class="cyber-btn ghost small">KICK SELECTED</button>
+      </div>
+      <button id="btnLeaveLobby" class="cyber-btn ghost">LEAVE LOBBY</button>
+    </div>
+
+    <div id="joinPanel" class="lobby-panel hidden">
+      <h3>JOIN LOBBY</h3>
+      <input type="text" id="roomCodeInput" class="lobby-input" placeholder="Lobby code (e.g. EYE-A3F2)" />
+      <button id="btnConfirmJoin" class="cyber-btn">JOIN</button>
+      <button id="btnCancelJoin" class="cyber-btn ghost">BACK</button>
+    </div>
+  </div>
+
+  <div id="pauseMenu" class="overlay-panel hidden">
+    <div class="pause-card">
+      <h2 class="pause-title">PAUSED</h2>
+      <div class="pause-actions">
+        <button class="cyber-btn" id="btnResume">RESUME</button>
+        <button class="cyber-btn" id="btnPauseSettings">SETTINGS</button>
+        <button class="cyber-btn" id="btnSaveGame">SAVE GAME</button>
+        <button class="cyber-btn" id="btnLoadGame">LOAD GAME</button>
+        <button class="cyber-btn" id="btnMainMenu">MAIN MENU</button>
+      </div>
+      <div id="pauseSettings" class="pause-settings hidden">
+        <div class="pause-tabs">
+          <button class="pause-tab active" data-ptab="graphics">Graphics</button>
+          <button class="pause-tab" data-ptab="audio">Audio</button>
+          <button class="pause-tab" data-ptab="controls">Controls</button>
+        </div>
+        <div class="pause-tab-panel" data-ptab="graphics">
+          <label>Bloom <span id="setBloomVal">0.45</span></label>
+          <input type="range" id="setBloom" min="0" max="1" step="0.05" value="0.45" />
+          <label><input type="checkbox" id="setShadows" checked /> Shadows</label>
+          <button class="cyber-btn small" id="btnFullscreen">Toggle Fullscreen</button>
+        </div>
+        <div class="pause-tab-panel hidden" data-ptab="audio">
+          <label>Master Volume</label>
+          <input type="range" id="setMasterVol" min="0" max="100" value="40" />
+          <label>SFX Volume</label>
+          <input type="range" id="setSfxVol" min="0" max="100" value="50" />
+        </div>
+        <div class="pause-tab-panel hidden" data-ptab="controls">
+          <label>Mouse Sens <span id="setSensVal">0.35</span></label>
+          <input type="range" id="setSensitivity" min="0.1" max="1.2" step="0.05" value="0.35" />
+          <label>Touch Sens <span id="setTouchSensVal">1.2</span></label>
+          <input type="range" id="setTouchSensitivity" min="0.5" max="3" step="0.1" value="1.2" />
+          <label>Aim Smoothing <span id="setAimSmoothVal">0.35</span></label>
+          <input type="range" id="setAimSmoothing" min="0" max="0.9" step="0.05" value="0.35" />
+          <label>FOV <span id="setFovVal">80</span></label>
+          <input type="range" id="setFov" min="70" max="110" step="1" value="80" />
+          <label>Joystick Size <span id="setJoySizeVal">1</span></label>
+          <input type="range" id="setJoystickSize" min="0.7" max="1.4" step="0.05" value="1" />
+          <label>Deadzone <span id="setDeadzoneVal">0.12</span></label>
+          <input type="range" id="setDeadzone" min="0" max="0.35" step="0.01" value="0.12" />
+          <label>Aim Assist (mobile) <span id="setAimAssistVal">0.15</span></label>
+          <input type="range" id="setAimAssist" min="0" max="0.5" step="0.05" value="0.15" />
+          <label><input type="checkbox" id="setAutoFire" /> Auto-fire (mobile)</label>
+          <label><input type="checkbox" id="setVibration" checked /> Vibration</label>
+          <label><input type="checkbox" id="setGyro" /> Gyro aim</label>
+          <label><input type="checkbox" id="setMinimalHud" /> Minimal HUD</label>
+          <button class="cyber-btn small ghost" id="btnResetControls">Reset Controls</button>
+          <div class="controls-list">
+            <p>Desktop: WASD, Mouse, LMB, R, Shift, Space, C, Tab, E, Esc</p>
+            <p>Mobile: Joystick + swipe look + touch buttons</p>
+            <p>Admin code: 8965 then ~ key</p>
+          </div>
+        </div>
+        <button class="cyber-btn small" id="btnApplySettings">APPLY</button>
+        <button class="cyber-btn small ghost" id="settingsBack">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminUnlock" class="overlay-panel hidden">
+    <div class="admin-card">
+      <h2>ADMIN ACCESS</h2>
+      <p>Enter code or type sequence while playing</p>
+      <input type="password" id="adminCodeInput" placeholder="Code" maxlength="8" />
+      <button class="cyber-btn" id="adminUnlockBtn">UNLOCK</button>
+    </div>
+  </div>
+
+  <div id="adminPanel" class="overlay-panel hidden">
+    <div class="admin-panel-inner">
+      <div class="admin-header">
+        <h2>ADMIN PANEL</h2>
+        <button class="cyber-btn small ghost" id="adminClose">CLOSE</button>
+      </div>
+      <div class="admin-grid">
+        <div class="admin-section">
+          <h3>Economy</h3>
+          <input type="number" id="adminMoneyAmt" value="10000" />
+          <button class="cyber-btn small" data-admin="money">Give Money</button>
+          <button class="cyber-btn small" data-admin="maxUpgrades">Max Upgrades</button>
+        </div>
+        <div class="admin-section">
+          <h3>Combat</h3>
+          <button class="cyber-btn small toggle" data-admin="god" id="togGod">God OFF</button>
+          <button class="cyber-btn small toggle" data-admin="ammo" id="togAmmo">Ammo OFF</button>
+          <button class="cyber-btn small" data-admin="killAll">Kill All</button>
+          <button class="cyber-btn small" data-admin="spawnHorde">Spawn Horde</button>
+          <select id="adminEnemyType">
+            <option value="normal">normal</option><option value="parasite">parasite</option>
+            <option value="armored">armored</option><option value="explosive">explosive</option>
+            <option value="nightmare">nightmare</option><option value="titan">titan</option>
+          </select>
+          <button class="cyber-btn small" data-admin="spawnEnemy">Spawn Enemy</button>
+        </div>
+        <div class="admin-section">
+          <h3>Movement</h3>
+          <button class="cyber-btn small toggle" data-admin="fly" id="togFly">Fly OFF</button>
+          <button class="cyber-btn small toggle" data-admin="noclip" id="togNoclip">Noclip OFF</button>
+          <button class="cyber-btn small toggle" data-admin="freecam" id="togFreecam">Free Cam OFF</button>
+          <button class="cyber-btn small" data-admin="tpPlaza">Teleport Plaza</button>
+          <input type="number" id="adminTpX" placeholder="X" value="0" />
+          <input type="number" id="adminTpZ" placeholder="Z" value="0" />
+          <button class="cyber-btn small" data-admin="teleport">Teleport</button>
+        </div>
+        <div class="admin-section">
+          <h3>World</h3>
+          <select id="adminWeather">
+            <option value="clear">clear</option><option value="rain">rain</option>
+            <option value="sunset">sunset</option><option value="night">night</option>
+          </select>
+          <button class="cyber-btn small" data-admin="weather">Set Weather</button>
+          <input type="range" id="adminTime" min="0" max="1" step="0.05" value="0.35" />
+          <button class="cyber-btn small" data-admin="time">Set Time</button>
+          <button class="cyber-btn small toggle" data-admin="slowmo" id="togSlowmo">SlowMo OFF</button>
+          <button class="cyber-btn small" data-admin="resetWaves">Reset Waves</button>
+        </div>
+        <div class="admin-section">
+          <h3>Gear</h3>
+          <button class="cyber-btn small" data-admin="unlockGuns">Unlock Guns</button>
+          <button class="cyber-btn small" data-admin="unlockCars">Unlock Cars</button>
+          <select id="adminWeaponId">
+            <option value="shotgun">shotgun</option><option value="smg">smg</option>
+            <option value="rifle">rifle</option><option value="rocket">rocket</option>
+            <option value="minigun">minigun</option><option value="railgun">railgun</option>
+            <option value="toilet_launcher">toilet_launcher</option>
+          </select>
+          <button class="cyber-btn small" data-admin="weapon">Spawn Weapon</button>
+          <select id="adminVehicleType">
+            <option value="sports">sports</option><option value="truck">truck</option>
+            <option value="hover">hover</option><option value="monster">monster</option>
+          </select>
+          <button class="cyber-btn small" data-admin="spawnVehicle">Spawn Vehicle</button>
+          <button class="cyber-btn small" data-admin="repairVehicle">Repair Vehicle</button>
+        </div>
+        <div class="admin-section">
+          <h3>System</h3>
+          <button class="cyber-btn small" data-admin="cheats">Toggle All Cheats</button>
+          <button class="cyber-btn small toggle" data-admin="debug" id="togDebug">Debug OFF</button>
+        </div>
+      </div>
+      <p class="admin-hint">Type 8965 in-game or press ` when unlocked</p>
+    </div>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+  <div id="remoteNameTags" aria-hidden="true"></div>
+
+  <div id="mobileControls" class="hidden">
+    <div id="touchMove" class="touch-zone touch-move">
+      <div id="touchMoveKnob" class="touch-knob"></div>
+    </div>
+    <div id="touchLook" class="touch-zone touch-look"></div>
+    <button id="btnTouchJump" class="touch-btn" data-label="JUMP">J</button>
+    <button id="btnTouchSprint" class="touch-btn" data-label="RUN">R</button>
+    <button id="btnTouchFire" class="touch-btn touch-fire" data-label="FIRE">F</button>
+    <button id="btnTouchReload" class="touch-btn" data-label="RLD">↻</button>
+    <button id="btnTouchCrouch" class="touch-btn" data-label="CR">C</button>
+    <button id="btnTouchWeapon" class="touch-btn" data-label="WPN">Q</button>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="stat-block health-block">
+        <div class="stat-label">VITALS</div>
+        <div class="bar-wrap"><div class="bar health-bar" id="healthBar"></div></div>
+        <div class="bar-wrap armor-wrap"><div class="bar armor-bar" id="armorBar"></div></div>
+        <div class="stamina-wrap"><div class="bar stamina-bar" id="staminaBar"></div></div>
+      </div>
+      <div class="wave-block">
+        <div class="wave-label">WAVE <span id="waveNum">1</span></div>
+        <div class="wave-timer" id="waveTimer"></div>
+        <div class="boss-warn hidden" id="bossWarn">⚠ NIGHTMARE EYE INCOMING</div>
+      </div>
+      <div class="chaos-block">
+        <div class="chaos-label" id="chaosLabel">CHAOS</div>
+        <div class="chaos-bar-wrap"><div class="chaos-fill" id="chaosFill"></div></div>
+      </div>
+      <div class="money-block">
+        <div class="money" id="moneyDisplay">$0</div>
+        <div class="combo" id="comboDisplay"></div>
+        <div class="level">LV <span id="levelNum">1</span>
+          <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="crosshair" id="crosshair">
+      <div class="ch-line ch-top"></div><div class="ch-line ch-bottom"></div>
+      <div class="ch-line ch-left"></div><div class="ch-line ch-right"></div>
+      <div class="ch-dot"></div>
+    </div>
+
+    <div class="damage-flash" id="damageFlash"></div>
+    <div class="hit-marker" id="hitMarker">✕</div>
+
+    <div class="hud-bottom">
+      <div class="ammo-block">
+        <div class="weapon-name" id="weaponName">PISTOL</div>
+        <div class="ammo"><span id="ammoCurrent">12</span> / <span id="ammoReserve">∞</span></div>
+        <div class="reload-prompt hidden" id="reloadPrompt">PRESS R</div>
+        <div class="heat-bar hidden" id="heatBar"><div class="heat-fill" id="heatFill"></div></div>
+      </div>
+      <div class="minimap" id="minimap"><canvas id="minimapCanvas" width="140" height="140"></canvas></div>
+      <div class="kill-feed" id="killFeed"></div>
+    </div>
+
+    <div id="bossHealthBar" class="boss-health-bar hidden">
+      <div class="boss-name" id="bossName">BOSS</div>
+      <div class="boss-hp-wrap"><div class="boss-hp-fill" id="bossHealthFill"></div></div>
+    </div>
+
+    <div class="announcer hidden" id="announcer">RAMPAGE</div>
+    <div class="mp-indicator hidden" id="mpIndicator">CO-OP</div>
+
+    <div id="skillTreePanel" class="panel hidden">
+      <h2>SKILL TREE <span id="skillPoints">0</span> PTS</h2>
+      <div class="skill-grid" id="skillGrid"></div>
+      <button class="cyber-btn close-shop" id="closeSkillTree">CLOSE</button>
+    </div>
+
+    <div class="event-banner hidden" id="eventBanner"></div>
+    <div class="perk-toast hidden" id="perkToast"></div>
+    <div class="rage-overlay hidden" id="rageOverlay">RAGE MODE</div>
+    <div class="slowmo-overlay hidden" id="slowmoOverlay">BULLET TIME</div>
+  </div>
+
+  <div id="shop" class="panel hidden">
+    <h2>ARMORY & UPGRADES</h2>
+    <div class="shop-tabs">
+      <button class="tab active" data-tab="weapons">Weapons</button>
+      <button class="tab" data-tab="upgrades">Upgrades</button>
+      <button class="tab" data-tab="vehicles">Vehicles</button>
+      <button class="tab" data-tab="abilities">Abilities</button>
+    </div>
+    <div class="shop-content" id="shopContent"></div>
+    <button class="cyber-btn close-shop" id="closeShop">RESUME</button>
+  </div>
+
+  <div id="weaponWheel" class="hidden"></div>
+
+  <div id="deathScreen" class="hidden">
+    <h2>OBLITERATED</h2>
+    <p>Kills: <span id="finalKills">0</span> | Money: <span id="finalMoney">$0</span> | Wave: <span id="finalWave">0</span></p>
+    <button class="cyber-btn" id="btnRespawn">RESPAWN</button>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
